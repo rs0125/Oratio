@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 
+// Keep your namespace and data classes here
 namespace OratioAPI
 {
     [Serializable]
@@ -27,12 +28,20 @@ namespace OratioAPI
 
 public class SessionFetcher : MonoBehaviour
 {
-    [SerializeField] private string apiUrl = "http://yourserver.com/session"; // Replace with actual API URL
+    [SerializeField] private string apiUrl = "http://yourserver.com/session";
     [SerializeField] private int sessionId = 2;
 
+    /// <summary>
+    /// This event is fired when session data is successfully fetched.
+    /// Other scripts can subscribe to this to get the data.
+    /// </summary>
+    public event Action<OratioAPI.SessionData> OnSessionDataFetched;
+
+    // --- ADDED THIS SECTION ---
     [Header("Fetched Data")]
-    public string Speech;
-    public List<string> Questions = new List<string>();
+    [Tooltip("The list of questions fetched from the API.")]
+    public List<OratioAPI.SessionQuestion> Questions;
+    // --------------------------
 
     void Start()
     {
@@ -57,20 +66,14 @@ public class SessionFetcher : MonoBehaviour
             string json = request.downloadHandler.text;
             OratioAPI.SessionData session = JsonUtility.FromJson<OratioAPI.SessionData>(json);
 
-            // Assign values to public fields
-            Speech = session.speech;
-            Questions.Clear();
-            foreach (var q in session.questions)
-            {
-                Questions.Add(q.text);
-            }
+            // --- ADDED THIS LINE ---
+            // Assign the fetched questions to the new public field
+            this.Questions = session.questions;
+            // -----------------------
 
-            // Debug log (optional)
-            Debug.Log($"Speech: {Speech}");
-            foreach (string question in Questions)
-            {
-                Debug.Log($"Question: {question}");
-            }
+            Debug.Log("Session data fetched successfully. Firing event.");
+            // Fire the event and pass the session data to all listeners
+            OnSessionDataFetched?.Invoke(session);
         }
     }
 }
