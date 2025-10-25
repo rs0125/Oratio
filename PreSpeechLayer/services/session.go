@@ -18,7 +18,7 @@ func SaveSession(speech string, questions []models.Question) (*models.Session, e
 	session := models.Session{
 		Speech:      speech,
 		Questions:   datatypes.JSON(questionsJSON),
-		GeneratedBy: "Gemini-2.5",
+		GeneratedBy: "GPT-4o-mini",
 		CreatedAt:   time.Now(),
 	}
 

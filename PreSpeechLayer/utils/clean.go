@@ -2,8 +2,8 @@ package utils
 
 import "strings"
 
-// CleanGeminiOutput strips code block formatting and trims the JSON
-func CleanGeminiOutput(s string) string {
+// CleanGPTOutput strips code block formatting and trims the JSON
+func CleanGPTOutput(s string) string {
 	s = strings.TrimSpace(s)
 
 	// Remove triple backticks

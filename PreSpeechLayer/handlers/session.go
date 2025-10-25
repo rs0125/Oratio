@@ -14,9 +14,9 @@ import (
 func GenerateAndStore(c *gin.Context) {
 	paper := c.PostForm("paper")
 
-	result, err := services.Gemini(paper)
+	result, err := services.GPT(paper)
 	if err != nil {
-		c.JSON(500, gin.H{"error": "Gemini failed"})
+		c.JSON(500, gin.H{"error": "GPT generation failed"})
 		return
 	}
 

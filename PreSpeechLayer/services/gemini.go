@@ -4,11 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"log"
+	"os"
 
 	"Oratio/models"
 	"strings"
 
-	"google.golang.org/genai"
+	openai "github.com/sashabaranov/go-openai"
 )
 
 func ParseGeminiResult(raw string) (*models.Session, error) {
@@ -33,11 +34,14 @@ func ParseGeminiResult(raw string) (*models.Session, error) {
 
 func Gemini(PaperBody string) (*models.Session, error) {
 	ctx := context.Background()
-	// The client gets the API key from the environment variable `GEMINI_API_KEY`.
-	client, err := genai.NewClient(ctx, nil)
-	if err != nil {
-		log.Fatal(err)
+	// The client gets the API key from the environment variable `OPENAI_API_KEY`.
+	apiKey := os.Getenv("OPENAI_API_KEY")
+	if apiKey == "" {
+		log.Fatal("OPENAI_API_KEY environment variable is not set")
 	}
+	
+	client := openai.NewClient(apiKey)
+	
 	prompt := `You are an academic assistant. Given a research paper, do the following:
 
 		1. Summarize the core message into a clear, spoken-style presentation of approximately 3 minutes.
@@ -55,17 +59,30 @@ func Gemini(PaperBody string) (*models.Session, error) {
 		]
 		}`
 
-	result, err := client.Models.GenerateContent(
+	resp, err := client.CreateChatCompletion(
 		ctx,
-		"gemini-2.5-flash",
-		genai.Text(prompt+PaperBody),
-		nil,
+		openai.ChatCompletionRequest{
+			Model: openai.GPT4oMini, // or openai.GPT4o, openai.GPT4Turbo
+			Messages: []openai.ChatCompletionMessage{
+				{
+					Role:    openai.ChatMessageRoleSystem,
+					Content: prompt,
+				},
+				{
+					Role:    openai.ChatMessageRoleUser,
+					Content: PaperBody,
+				},
+			},
+			ResponseFormat: &openai.ChatCompletionResponseFormat{
+				Type: openai.ChatCompletionResponseFormatTypeJSONObject,
+			},
+		},
 	)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	raw := result.Text() // this is the big string
+	raw := resp.Choices[0].Message.Content // this is the big string
 	parsed, err := ParseGeminiResult(raw)
 	if err != nil {
 		log.Fatal(err)
